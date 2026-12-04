@@ -31,8 +31,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-body.lock{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body.lock{position:fixed;left:0;right:0;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
@@ -74,8 +74,8 @@ button{cursor:pointer}
 .ic.bump{animation:bump .45s var(--ease)}
 @keyframes bump{40%{transform:scale(1.18)}}
 .row2{display:flex;gap:8px;padding:0 0 10px}
-.fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s var(--ease),opacity .3s}.fold>div{overflow:hidden}
-@media (max-width:759px){.top.compact .fold{grid-template-rows:0fr;opacity:0}}
+.top{transition:transform .35s var(--ease),box-shadow .3s}
+@media (max-width:759px){.top.compact{transform:translateY(-100%)}}
 .search{flex:1;min-width:0;position:relative}
 .search input{width:100%;height:42px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px 0 40px;outline:none;font-size:16px;transition:border-color .2s}
 .search input:focus{border-color:var(--rose)}
@@ -129,9 +129,9 @@ main{padding:18px 16px 40px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 16px}
 .head h2{font-weight:300;font-size:30px;margin:0;line-height:1.1;letter-spacing:.04em;text-transform:uppercase}
 .head .count{color:var(--muted);font-size:14px;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:24px 18px}
-@media (max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:18px 12px}.head h2{font-size:24px}}
-.card{position:relative;opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:var(--d,0ms)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:24px 18px}
+@media (max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.head h2{font-size:24px}}
+.card{position:relative;min-width:0;opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:var(--d,0ms)}
 .card.in{opacity:1;transform:none}
 .open{display:block;width:100%;background:none;border:0;padding:0;text-align:left}
 .ph{position:relative;aspect-ratio:5/6;border-radius:18px;overflow:hidden;background:var(--blush)}
@@ -196,7 +196,7 @@ main{padding:18px 16px 40px}
 
 
 /* ---------- shop photo as page background ---------- */
-.bgfx{position:fixed;inset:0;z-index:-1;background:#b97f78 url(img/bg-tall.jpg) center top/cover no-repeat}
+.bgfx{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;transform:translateZ(0);background:#b97f78 url(img/bg-tall.jpg) center top/cover no-repeat}
 @media (min-width:760px){.bgfx{background-image:url(img/bg-wide.jpg);background-position:center}}
 .bgfx::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 20%,transparent),color-mix(in srgb,var(--bg) 45%,transparent))}
 body{background:transparent}
@@ -207,19 +207,26 @@ html{background:var(--bg)}
 
 
 /* ---------- contacts ---------- */
+.mapbox{margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.mapbox iframe{display:block;width:100%;height:260px;border:0;filter:saturate(.75) sepia(.12)}
+@media (min-width:760px){.mapbox iframe{height:340px}}
+.maplinks{display:flex;gap:8px;flex-wrap:wrap;padding:10px;justify-content:center}
+.maplinks a{flex:1 1 auto;text-align:center;padding:10px 12px;border-radius:12px;background:var(--blush);color:var(--rose-deep);text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:rgba(40,22,20,.9);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:130;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .csheet .contact{padding:8px 18px 22px;flex:none}
 
 @media (min-width:760px){.csheet{flex-direction:column;width:min(760px,calc(100vw - 48px))}}
 .contact{padding:28px 16px 24px;text-align:center}
 .contact h2{font-weight:300;font-size:28px;margin:0;letter-spacing:.05em;text-transform:uppercase}
 .contact .lead{color:var(--muted);margin:8px 0 20px}
-.cbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-@media (max-width:720px){.cbtns{grid-template-columns:1fr 1fr}}
+.cbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:420px){.cbtns{gap:8px}.cbtns .cb{flex-direction:column;gap:4px;font-size:13.5px;padding:12px 6px}}
 .cb{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 12px;border-radius:16px;text-decoration:none;color:#fff;font-weight:500;background:var(--rose);transition:transform .2s var(--ease),filter .2s}
 .cb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .cb:active{transform:scale(.96)}
 @media (hover:hover){.cb:hover{filter:brightness(1.08);transform:translateY(-2px)}}
-.cb.wa{background:#2f9e5e}.cb.tg{background:#3a8fd0}.cb.vk{background:#4f7fc0}.cb.cph{background:var(--rose-deep)}
+.cb.tg{background:#3a8fd0}.cb.vk{background:#4f7fc0}.cb.cph{background:var(--rose-deep)}
 :root[data-theme="dark"] .cb.cph{color:#1c1413}
 .cinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;text-align:left}
 @media (max-width:720px){.cinfo{grid-template-columns:1fr}}
@@ -235,6 +242,8 @@ footer a.plain{border:0;padding:0;margin:0;color:#fff}
 footer .legal{display:block;margin-top:18px;font-size:11.5px;opacity:.75;letter-spacing:.02em}
 a.ic{color:inherit}
 
+@media (max-width:759px){.panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 93%,transparent)}footer{backdrop-filter:none}.hero img{animation:none}}
+html,body{overflow-x:clip}
 /* ---------- footer ---------- */
 footer{background:color-mix(in srgb,#b97f78 88%,transparent);backdrop-filter:blur(8px);color:#fff;text-align:center;padding:44px 16px 36px;margin-top:20px}
 footer .logo{width:170px}
@@ -274,7 +283,6 @@ footer a{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:#f
       <button class="ic" id="favBtn" aria-label="Избранное"><svg width="20" height="20" style="fill:none;stroke:currentColor;stroke-width:1.8"><use href="#ht"/></svg><span class="n" id="favN">0</span></button>
       <button class="ic" id="theme" aria-label="Сменить тему"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     </div>
-    <div class="fold"><div>
     <div class="row2">
       <label class="search"><span class="sr">Поиск</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Платье, джинсы…" enterkeyhint="search"></label>
       <select id="sort" class="sort" aria-label="Сортировка">
@@ -285,7 +293,6 @@ footer a{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:#f
       </select>
     </div>
     <nav class="chips" id="chips" aria-label="Подборки"></nav>
-    </div></div>
   </div>
 </header>
 
@@ -316,13 +323,20 @@ footer a{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:#f
   <h2>Свяжитесь с нами</h2>
   <p class="lead">Спросите о наличии и размере или оформите заказ — мы ответим.</p>
   <div class="cbtns">
-    <a class="cb wa" href="https://wa.me/79056700659" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 19z"/></svg>WhatsApp</a>
     <a class="cb tg" href="https://t.me/+79056700659" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg>Telegram</a>
     <a class="cb vk" href="https://vk.me/club63441542" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>ВКонтакте</a>
     <a class="cb cph" href="tel:+79056700659"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Позвонить</a>
   </div>
+  <div class="mapbox">
+    <iframe loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=36.574593%2C50.570762%2C36.586593%2C50.577162&amp;layer=mapnik&amp;marker=50.573962%2C36.580593" title="Магазин Лолли на карте" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="maplinks">
+      <a href="https://yandex.ru/maps/4/belgorod/house/ulitsa_korolyova_9a/Z08Ycw9gTEwEQFtqfXl2cnVlZQ==/" target="_blank" rel="noopener">Яндекс Карты</a>
+      <a href="https://2gis.ru/belgorod/geo/36.580593%2C50.573962" target="_blank" rel="noopener">2ГИС</a>
+      <a href="https://yandex.ru/maps/?rtext=~50.573962%2C36.580593&amp;rtt=auto" target="_blank" rel="noopener">Построить маршрут →</a>
+    </div>
+  </div>
   <div class="cinfo">
-    <a href="https://yandex.ru/maps/?text=%D0%91%D0%B5%D0%BB%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9A%D0%BE%D1%80%D0%BE%D0%BB%D1%91%D0%B2%D0%B0%2C%209%D0%B0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span><b>Магазин:</b> г. Белгород, ул. Королёва, 9а, ТЦ «Линия», 2 этаж<br><small>Открыть на карте →</small></span></a>
+    <a href="https://yandex.ru/maps/4/belgorod/house/ulitsa_korolyova_9a/Z08Ycw9gTEwEQFtqfXl2cnVlZQ==/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span><b>Магазин:</b> г. Белгород, ул. Королёва, 9а, ТЦ «Линия», 2 этаж<br><small>Открыть на карте →</small></span></a>
     <a href="https://vk.ru/topic-63441542_49123491" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><span><b>Доставка и оплата</b><br><small>Условия на нашей странице ВКонтакте →</small></span></a>
     <a href="https://vk.ru/topic-63441542_34317330" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span><b>Отзывы покупателей</b><br><small>5,0 ★ — читать на ВКонтакте →</small></span></a>
   </div>
@@ -349,13 +363,20 @@ footer a{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:#f
   <h2>Свяжитесь с нами</h2>
   <p class="lead">Спросите о наличии и размере или оформите заказ — мы ответим.</p>
   <div class="cbtns">
-    <a class="cb wa" href="https://wa.me/79056700659" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 19z"/></svg>WhatsApp</a>
     <a class="cb tg" href="https://t.me/+79056700659" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg>Telegram</a>
     <a class="cb vk" href="https://vk.me/club63441542" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>ВКонтакте</a>
     <a class="cb cph" href="tel:+79056700659"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Позвонить</a>
   </div>
+  <div class="mapbox">
+    <iframe data-src="https://www.openstreetmap.org/export/embed.html?bbox=36.574593%2C50.570762%2C36.586593%2C50.577162&amp;layer=mapnik&amp;marker=50.573962%2C36.580593" title="Магазин Лолли на карте" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="maplinks">
+      <a href="https://yandex.ru/maps/4/belgorod/house/ulitsa_korolyova_9a/Z08Ycw9gTEwEQFtqfXl2cnVlZQ==/" target="_blank" rel="noopener">Яндекс Карты</a>
+      <a href="https://2gis.ru/belgorod/geo/36.580593%2C50.573962" target="_blank" rel="noopener">2ГИС</a>
+      <a href="https://yandex.ru/maps/?rtext=~50.573962%2C36.580593&amp;rtt=auto" target="_blank" rel="noopener">Построить маршрут →</a>
+    </div>
+  </div>
   <div class="cinfo">
-    <a href="https://yandex.ru/maps/?text=%D0%91%D0%B5%D0%BB%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%2C%20%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%9A%D0%BE%D1%80%D0%BE%D0%BB%D1%91%D0%B2%D0%B0%2C%209%D0%B0" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span><b>Магазин:</b> г. Белгород, ул. Королёва, 9а, ТЦ «Линия», 2 этаж<br><small>Открыть на карте →</small></span></a>
+    <a href="https://yandex.ru/maps/4/belgorod/house/ulitsa_korolyova_9a/Z08Ycw9gTEwEQFtqfXl2cnVlZQ==/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span><b>Магазин:</b> г. Белгород, ул. Королёва, 9а, ТЦ «Линия», 2 этаж<br><small>Открыть на карте →</small></span></a>
     <a href="https://vk.ru/topic-63441542_49123491" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><span><b>Доставка и оплата</b><br><small>Условия на нашей странице ВКонтакте →</small></span></a>
     <a href="https://vk.ru/topic-63441542_34317330" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span><b>Отзывы покупателей</b><br><small>5,0 ★ — читать на ВКонтакте →</small></span></a>
   </div>
@@ -373,7 +394,7 @@ footer a{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:#f
       <div class="top2"><h3 id="vName"></h3><button class="fav vfav" id="vFav" aria-label="В избранное"><svg><use href="#ht"/></svg></button></div>
       <div class="price" id="vPrice"></div>
       <div class="vdesc" id="vDesc"></div>
-      <div class="ask"><a id="askWa" class="cb wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8.3 19z"/></svg>Спросить в WhatsApp</a><a id="askVk" class="cb vk" href="https://vk.me/club63441542" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>ВКонтакте</a></div>
+      <div class="ask"><a id="askVk" class="cb vk" href="https://vk.me/club63441542" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Спросить ВКонтакте</a><a class="cb cph" href="tel:+79056700659" aria-label="Позвонить"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Позвонить</a></div>
       <div class="vfoot"><span id="vArt"></span><div class="arrows"><button id="prev" aria-label="Предыдущий">‹</button><button id="next" aria-label="Следующий">›</button></div></div>
     </div>
   </div>
@@ -475,11 +496,11 @@ $('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)r
 /* viewer */
 const vw=$('vw'),sh=$('sheet'),img=$('vImg');let cur=0;
 function fill(p){img.setAttribute('style',bg(p));img.setAttribute('aria-label',p.t);$('vName').textContent=p.t;$('vPrice').innerHTML=priceHTML(p);
-  $('vCats').innerHTML=p.a.map(a=>'<span>'+A[a].n+'</span>').join('');$('vArt').textContent='арт. '+p.id;$('vDesc').textContent=p.ds||'';$('vDesc').hidden=!p.ds;$('askWa').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent('Здравствуйте! Интересует: '+p.t+', арт. '+p.id+', '+fmt(p.pn)+'. Есть в наличии?');
+  $('vCats').innerHTML=p.a.map(a=>'<span>'+A[a].n+'</span>').join('');$('vArt').textContent='арт. '+p.id;$('vDesc').textContent=p.ds||'';$('vDesc').hidden=!p.ds;
   const f=$('vFav');f.classList.toggle('on',favs.has(p.id));f.setAttribute('aria-pressed',favs.has(p.id));sheet(p.sh);}
-function open(pos){if(pos<0)return;cur=pos;fill(list[cur]);vw.classList.add('open');vw.setAttribute('aria-hidden','false');document.body.classList.add('lock');
+function open(pos){if(pos<0)return;cur=pos;fill(list[cur]);vw.classList.add('open');vw.setAttribute('aria-hidden','false');lockScroll();
   if(!store.get('lolli-hint',0)&&matchMedia('(pointer:coarse)').matches){const h=document.createElement('div');h.className='hint';h.textContent='← листайте →';$('stage').appendChild(h);setTimeout(()=>h.remove(),2700);store.set('lolli-hint',1);}}
-function close(){vw.classList.remove('open');vw.setAttribute('aria-hidden','true');document.body.classList.remove('lock');sh.style.transform='';if(sel.t==='fav')render();}
+function close(){vw.classList.remove('open');vw.setAttribute('aria-hidden','true');unlockScroll();sh.style.transform='';if(sel.t==='fav')render();}
 function go(dir){if(list.length<2)return;const w=$('stage').offsetWidth;
   if(reduce){cur=(cur+dir+list.length)%list.length;fill(list[cur]);return;}
   img.classList.add('anim');img.style.transform='translateX('+(-dir*w)+'px)';img.style.opacity='0';
@@ -487,6 +508,10 @@ function go(dir){if(list.length<2)return;const w=$('stage').offsetWidth;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{img.classList.add('anim');img.style.transform='';img.style.opacity='1';}));},220);}
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('close').onclick=close;$('bd').onclick=close;
 $('vFav').onclick=e=>toggleFav(list[cur],e.currentTarget);
+/* copy a ready message before opening VK chat */
+$('askVk').addEventListener('click',()=>{const p=list[cur];const t='Здравствуйте! Интересует: '+p.t+', арт. '+p.id+', '+fmt(p.pn)+'. Есть в наличии?';
+  const done=()=>{const el=$('toast');el.textContent='Текст скопирован — вставьте его в сообщение';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3000);};
+  try{navigator.clipboard.writeText(t).then(done,()=>{});}catch(e){}});
 document.addEventListener('keydown',e=>{if(!vw.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1);});
 /* gestures: horizontal = next/prev, vertical down = close */
 let sx=0,sy=0,mode=null,dx=0,dy=0;
@@ -500,10 +525,14 @@ sh.addEventListener('touchend',()=>{
   if(mode==='y'){sh.classList.remove('drag');if(dy>110)close();else sh.style.transform='';}
   mode=null;});
 
+/* scroll lock that also works on iPhone */
+let lockY=0,locks=0;
+function lockScroll(){if(locks++)return;lockY=scrollY;document.body.style.top=-lockY+'px';document.body.classList.add('lock');}
+function unlockScroll(){if(--locks>0)return;locks=0;document.body.classList.remove('lock');document.body.style.top='';document.documentElement.style.scrollBehavior='auto';scrollTo(0,lockY);document.documentElement.style.scrollBehavior='';}
 /* contacts sheet */
 const cw=$('cw');
-function openC(e){if(e)e.preventDefault();cw.classList.add('open');cw.setAttribute('aria-hidden','false');document.body.classList.add('lock');}
-function closeC(){cw.classList.remove('open');cw.setAttribute('aria-hidden','true');document.body.classList.remove('lock');}
+function openC(e){if(e)e.preventDefault();cw.querySelectorAll('iframe[data-src]').forEach(f=>{f.src=f.dataset.src;f.removeAttribute('data-src');});cw.classList.add('open');cw.setAttribute('aria-hidden','false');lockScroll();}
+function closeC(){cw.classList.remove('open');cw.setAttribute('aria-hidden','true');unlockScroll();}
 $('cBtn').addEventListener('click',openC);
 cw.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeC);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cw.classList.contains('open'))closeC();});
@@ -516,5 +545,6 @@ const th=store.get('lolli-theme',null);if(th)document.documentElement.dataset.th
 render();
 })();
 </script>
+<div class="toast" id="toast" role="status"></div>
 </body>
 </html>
